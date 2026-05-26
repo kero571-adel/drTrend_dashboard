@@ -56,7 +56,8 @@ export default function Orders() {
       list = list.filter(
         (o) =>
           o.orderId.toLowerCase().includes(q) ||
-          o.customer.name.toLowerCase().includes(q),
+          o.customer.name.toLowerCase().includes(q)||
+          o.customer.phone.toLowerCase().includes(q),
       );
     }
     list.sort((a, b) => b.placedAt.localeCompare(a.placedAt));
@@ -96,7 +97,7 @@ export default function Orders() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by order ID or customer name"
+            placeholder="Search by order ID or customer name or phone…"
             className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:w-80"
           />
         </div>
