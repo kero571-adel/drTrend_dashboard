@@ -39,7 +39,7 @@ export default function Orders() {
     });
     return unsub;
   }, [firebaseReady]);
-
+console.log("orders", orders);
   const counts = useMemo(() => {
     const c: Record<string, number> = { ALL: orders.length };
     orders.forEach((o) => {

@@ -26,34 +26,56 @@ function toIso(value: unknown): string {
   }
   return "";
 }
-
+const STATUS_MAP: Record<string, OrderStatus> = {
+  pending: "ORDER_PLACED",
+  ORDER_PLACED: "ORDER_PLACED",
+  SHIPPED: "SHIPPED",
+  DELIVERED: "DELIVERED",
+  CANCELLED: "CANCELLED",
+};
 function mapOrder(docId: string, data: DocumentData): Order {
   return {
     firestoreId: docId,
     orderId: data.orderId ?? docId,
     userId: data.userId ?? "",
-    placedAt: toIso(data.placedAt) || new Date().toISOString(),
-    status: data.status ?? "ORDER_PLACED",
+    placedAt:
+      toIso(data.placedAt) || toIso(data.createdAt) || new Date().toISOString(), // ← أضف createdAt fallback
+    status: STATUS_MAP[data.status] ?? "ORDER_PLACED",
     statusHistory: ((data.statusHistory as unknown[]) ?? []).map((h) => {
       const entry = h as Record<string, unknown>;
       return {
-        status: (entry.status as OrderStatus) ?? "ORDER_PLACED",
+        status: STATUS_MAP[entry.status as string] ?? "ORDER_PLACED",
         timestamp: toIso(entry.timestamp),
         note: typeof entry.note === "string" ? entry.note : undefined,
       };
     }),
+    // ← الـ storefront بيحفظ address مش customer
     customer: data.customer ?? {
-      name: "",
-      phone: "",
-      governorate: "",
-      govLabel: "",
-      city: "",
-      address: "",
+      name: data.address?.fullName ?? "",
+      phone: data.address?.phone ?? "",
+      governorate: data.address?.governorate ?? "",
+      govLabel: data.address?.governorate ?? "",
+      city: data.address?.city ?? "",
+      address: data.address?.detailedAddress ?? "",
     },
-    items: data.items ?? [],
+    items: ((data.items as unknown[]) ?? []).map((raw) => {
+      const item = raw as Record<string, unknown>;
+      return {
+        id: `${item.productId}-${item.size}-${item.color}`,
+        name: String(item.name ?? ""),
+        image: String(item.image ?? ""),
+        size: String(item.size ?? ""),
+        quantity: Number(item.quantity ?? 1),
+        price: Number(item.unitPrice ?? item.price ?? 0),
+        productId: String(item.productId ?? ""),
+        slug: String(item.slug ?? ""),
+        color: String(item.color ?? ""),
+        colorHex: String(item.colorHex ?? ""),
+      };
+    }),
     subtotal: Number(data.subtotal ?? 0),
     shipping: Number(data.shipping ?? 0),
-    grandTotal: Number(data.grandTotal ?? 0),
+    grandTotal: Number(data.grandTotal ?? data.total ?? 0), // ← أضف data.total fallback
     deliveryDays: String(data.deliveryDays ?? ""),
   };
 }
@@ -71,7 +93,7 @@ export function subscribeToAllOrders(
     return () => {};
   }
 
-  const q = query(collection(db, "orders"), orderBy("placedAt", "desc"));
+  const q = query(collection(db, "orders"));
   return onSnapshot(
     q,
     (snapshot) => {
@@ -93,16 +115,21 @@ export async function updateOrderStatus(
   note?: string
 ): Promise<void> {
   if (!db) throw new Error("Firestore is not configured");
-
+  const TO_FIRESTORE_STATUS: Record<OrderStatus, string> = {
+    ORDER_PLACED: "pending",
+    SHIPPED: "SHIPPED",
+    DELIVERED: "DELIVERED",
+    CANCELLED: "CANCELLED",
+  };
   const ref = doc(db, "orders", firestoreId);
   const historyEntry = {
-    status: newStatus,
-    timestamp: new Date().toISOString(), // ← بدل serverTimestamp()
+    status: TO_FIRESTORE_STATUS[newStatus],
+    timestamp: new Date().toISOString(),
     ...(note && note.trim() ? { note: note.trim() } : {}),
   };
 
   await updateDoc(ref, {
-    status: newStatus,
+    status: TO_FIRESTORE_STATUS[newStatus],
     statusHistory: arrayUnion(historyEntry),
   });
 }

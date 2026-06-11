@@ -3,13 +3,13 @@ import { getAuth, Auth } from "firebase/auth";
 import { getFirestore, Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyADQRIWmCSDnBE_wV1bOUDP_0uNNsN7h60",
-  authDomain: "myprand-a10b1.firebaseapp.com",
-  projectId: "myprand-a10b1",
-  storageBucket: "myprand-a10b1.firebasestorage.app",
-  messagingSenderId: "978532603388",
-  appId: "1:978532603388:web:48b6f4ed3794903e6c8e79",
-  measurementId: "G-HWL8126Q22",
+  apiKey: "AIzaSyC2JWznb1yF0t6Yau2Qc0OFyWaAqUoLs8g",
+  authDomain: "drtrend-3b1f8.firebaseapp.com",
+  projectId: "drtrend-3b1f8",
+  storageBucket: "drtrend-3b1f8.firebasestorage.app",
+  messagingSenderId: "374022414883",
+  appId: "1:374022414883:web:324df7fa104a48b642c796",
+  measurementId: "G-CD2WMW457T"
 };
 
 export const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL as
