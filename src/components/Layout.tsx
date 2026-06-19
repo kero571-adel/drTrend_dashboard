@@ -59,6 +59,22 @@ const navItems = [
       </svg>
     ),
   },
+  {
+    to: "/messages",
+    label: "Messages",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    ),
+  },
 ];
 
 export function Layout() {
@@ -81,7 +97,7 @@ export function Layout() {
       <ConfigNotice />
       <div className="flex min-h-screen">
         {/* Sidebar */}
-        <aside className="hidden w-64 flex-shrink-0 border-r border-slate-200 bg-white md:flex md:flex-col">
+        <aside className="hidden lg:flex lg:w-64 flex-shrink-0 border-r border-slate-200 bg-white lg:flex-col">
           <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-6">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 shadow-sm">
               <svg
@@ -161,51 +177,100 @@ export function Layout() {
 }
 
 function MobileHeader({ onLogout }: { onLogout: () => void }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 md:hidden">
-      <div className="flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600">
-          <svg
-            className="h-4 w-4 text-white"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-          </svg>
+    <>
+      <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 md:hidden">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600">
+            <svg
+              className="h-4 w-4 text-white"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.2}
+            >
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            </svg>
+          </div>
+
+          <span className="text-sm font-semibold">Shop Admin</span>
         </div>
-        <span className="text-sm font-semibold">Shop Admin</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <NavLink
-          to="/"
-          end
-          className="rounded-md px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-        >
-          Dashboard
-        </NavLink>
-        <NavLink
-          to="/orders"
-          className="rounded-md px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-        >
-          Orders
-        </NavLink>
-        <NavLink
-          to="/reports"
-          className="rounded-md px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-        >
-          Reports
-        </NavLink>
+
         <button
-          onClick={onLogout}
-          className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100"
+          onClick={() => setOpen(!open)}
+          className="rounded-md p-2 hover:bg-slate-100"
         >
-          Sign out
+          {open ? (
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          ) : (
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          )}
         </button>
-      </div>
-    </header>
+      </header>
+
+      {open && (
+        <div className="border-b border-slate-200 bg-white md:hidden">
+          <nav className="flex flex-col p-3">
+            <NavLink
+              to="/"
+              end
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-2 text-sm hover:bg-slate-100"
+            >
+              Dashboard
+            </NavLink>
+
+            <NavLink
+              to="/orders"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-2 text-sm hover:bg-slate-100"
+            >
+              Orders
+            </NavLink>
+
+            <NavLink
+              to="/messages"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-2 text-sm hover:bg-slate-100"
+            >
+              Messages
+            </NavLink>
+
+            <NavLink
+              to="/reports"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-2 text-sm hover:bg-slate-100"
+            >
+              Reports
+            </NavLink>
+
+            <button
+              onClick={onLogout}
+              className="mt-2 rounded-lg border border-slate-200 px-3 py-2 text-left text-sm text-red-600"
+            >
+              Sign out
+            </button>
+          </nav>
+        </div>
+      )}
+    </>
   );
 }

@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Orders from "./pages/Orders";
 import Reports from "./pages/Reports";
+import AdminMessagesPage from "./pages/messages";
 
 export default function App() {
   return (
@@ -25,6 +26,8 @@ export default function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/reports" element={<Reports />} />
+              <Route path="/messages" element={<AdminMessagesPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
